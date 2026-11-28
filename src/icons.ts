@@ -2,7 +2,7 @@
 import type { Component } from 'vue'
 import type { AppIconName } from './iconNames.ts'
 import {
-  AppWindow, BookOpen, Building2, ChartColumn, GraduationCap, LayoutTemplate, Music, School, ShieldCheck, Users,
+  AppWindow, BookOpen, Building2, ChartColumn, GraduationCap, LayoutTemplate, Music, PawPrint, School, ShieldCheck, Users,
 } from '@lucide/vue'
 
 export const APP_ICONS: Record<AppIconName, Component> & Record<string, Component | undefined> = {
@@ -13,6 +13,7 @@ export const APP_ICONS: Record<AppIconName, Component> & Record<string, Componen
   graduation: GraduationCap,
   template: LayoutTemplate,
   music: Music,
+  paw: PawPrint,
   school: School,
   shield: ShieldCheck,
   users: Users,
