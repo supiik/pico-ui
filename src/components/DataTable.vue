@@ -5,10 +5,15 @@
 // Klikateľný riadok (ruka ako v orgasme): `row-href` = odkaz na detail záznamu, alebo @row-click (napr. otvorenie formulára).
 // Klik na tlačidlo či odkaz v riadku sa neprekladá na klik riadku; Ctrl/⌘/stredné tlačidlo otvorí odkaz na novej karte;
 // riadok je dosiahnuteľný klávesnicou (Tab, Enter).
+// Stránkovanie: 10 / 50 / 100 riadkov (paging.ts, voľba sa pamätá); pod tabuľkou len ak je riadkov viac ako najmenšia strana.
+// Vybraný riadok (selected) sa pri zmene dát ukáže na svojej strane. `:paginate="false"` = všetky riadky naraz.
+import { computed, ref, watch } from 'vue'
 import type { HTMLAttributes } from 'vue'
 import { cn } from '../utils.ts'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
-import { RefreshCw } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RefreshCw } from '@lucide/vue'
+import { NativeSelect, NativeSelectOption } from '../ui/native-select'
+import { clampPage, PAGE_SIZES, pageCount, pageOf, pageSlice, savedPageSize, savePageSize } from './paging.ts'
 import { Button } from '../ui/button'
 import Spinner from './Spinner.vue'
 import { pt } from '../messages.ts'
@@ -42,13 +47,36 @@ const props = withDefaults(defineProps<{
   rowHref?: (row: T) => string | undefined
   /** klik na riadok (v šablóne ako @row-click), ak nie je odkaz */
   onRowClick?: (row: T) => unknown
-}>(), { loading: false })
+  /** stránkovanie (predvolene zapnuté) */
+  paginate?: boolean
+}>(), { loading: false, paginate: true })
 
 defineSlots<Record<`cell-${string}`, (p: { row: T; value: unknown }) => unknown> & {
   actions?: (p: { row: T }) => unknown
   empty?: () => unknown
   toolbar?: () => unknown
 }>()
+
+const size = ref(savedPageSize())
+const page = ref(0)
+const pages = computed(() => pageCount(props.rows.length, size.value))
+const paged = computed(() => props.paginate)
+const visible = computed(() => (paged.value ? pageSlice(props.rows, page.value, size.value) : props.rows))
+const showPager = computed(() => paged.value && props.rows.length > PAGE_SIZES[0])
+const from = computed(() => (props.rows.length ? page.value * size.value + 1 : 0))
+const to = computed(() => Math.min(props.rows.length, (page.value + 1) * size.value))
+// nové dáta (obnovenie, filter): ostať na strane, ak existuje; vybraný záznam ukázať na jeho strane
+watch(() => props.rows, (rows) => {
+  const sel = props.selected ? pageOf(rows, size.value, props.selected) : -1
+  page.value = sel >= 0 ? sel : clampPage(page.value, rows.length, size.value)
+})
+function setSize(n: number) {
+  const first = page.value * size.value
+  size.value = n
+  savePageSize(n)
+  page.value = clampPage(Math.floor(first / n), props.rows.length, n)
+}
+const go = (p: number) => { page.value = clampPage(p, props.rows.length, size.value) }
 
 const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
 const align = (c: Column) => (c.align === 'right' ? 'text-right' : '')
@@ -94,7 +122,7 @@ function activate(row: T, e: MouseEvent | KeyboardEvent) {
           <slot name="empty">{{ empty ?? pt('noRows') }}</slot>
         </TableCell>
       </TableRow>
-      <TableRow v-for="row in rows" :key="rowKey(row)" :data-state="selected?.(row) ? 'selected' : undefined"
+      <TableRow v-for="row in visible" :key="rowKey(row)" :data-state="selected?.(row) ? 'selected' : undefined"
         :tabindex="clickable(row) ? 0 : undefined"
         :class="clickable(row) && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'"
         @click="clickable(row) && activate(row, $event)" @auxclick="clickable(row) && $event.button === 1 && activate(row, $event)"
@@ -108,4 +136,19 @@ function activate(row: T, e: MouseEvent | KeyboardEvent) {
       </TableRow>
     </TableBody>
   </Table>
+  <nav v-if="showPager" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 pt-3 text-sm" :aria-label="caption ? pt('pageOf', { page: page + 1, pages }) + ' – ' + caption : pt('pageOf', { page: page + 1, pages })">
+    <label class="flex items-center gap-2 text-muted-foreground">
+      {{ pt('rowsPerPage') }}
+      <NativeSelect :model-value="String(size)" class="h-8 w-auto" @update:model-value="setSize(Number($event))">
+        <NativeSelectOption v-for="n in PAGE_SIZES" :key="n" :value="String(n)">{{ n }}</NativeSelectOption>
+      </NativeSelect>
+    </label>
+    <span class="tabular-nums text-muted-foreground" aria-live="polite">{{ pt('pageRange', { from, to, total: rows.length }) }}</span>
+    <span class="flex items-center gap-1">
+      <Button type="button" variant="outline" size="icon" class="size-8" :disabled="page === 0" :aria-label="pt('firstPage')" @click="go(0)"><ChevronsLeft aria-hidden="true" /></Button>
+      <Button type="button" variant="outline" size="icon" class="size-8" :disabled="page === 0" :aria-label="pt('prevPage')" @click="go(page - 1)"><ChevronLeft aria-hidden="true" /></Button>
+      <Button type="button" variant="outline" size="icon" class="size-8" :disabled="page >= pages - 1" :aria-label="pt('nextPage')" @click="go(page + 1)"><ChevronRight aria-hidden="true" /></Button>
+      <Button type="button" variant="outline" size="icon" class="size-8" :disabled="page >= pages - 1" :aria-label="pt('lastPage')" @click="go(pages - 1)"><ChevronsRight aria-hidden="true" /></Button>
+    </span>
+  </nav>
 </template>
