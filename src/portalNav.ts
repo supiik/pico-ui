@@ -2,7 +2,7 @@
 // Odkazy na produkty v aquariu nie sú (bez zákazníka by otvorili len prihlásenie) – produkt je v menu jeho admin aplikácie.
 // V admin aplikácii (`current`) len jej vlastné: odkaz späť do aquaria, jej stránky a jej produkt – stránky aquaria ani iné
 // aplikácie sa do nej neskladajú (tie sú v aquariu). Zoznam `apps` musí byť už odfiltrovaný pravidlom canOpen (pico-security).
-import { ArrowLeft, Contact, LayoutDashboard, Megaphone, UserCog, Users } from '@lucide/vue'
+import { ArrowLeft, Contact, LayoutDashboard, Megaphone, ReceiptText, UserCog, Users } from '@lucide/vue'
 import { APP_ICONS } from './icons.ts'
 import { pt } from './messages.ts'
 import { carryPrefs } from './prefs.ts'
@@ -17,7 +17,7 @@ export interface PortalNavApp {
 }
 
 /** stránky rozcestníka (hash router aquaria) */
-export type PortalPage = 'home' | 'customers' | 'contacts' | 'notices' | 'operators'
+export type PortalPage = 'home' | 'customers' | 'contacts' | 'billing' | 'notices' | 'operators'
 
 export interface PortalNavOptions {
   /** adresa aquaria; prázdna = sme v aquariu (odkazy len #/…) */
@@ -55,6 +55,7 @@ export function portalSections(o: PortalNavOptions): NavSection[] {
     out.push({ title: pt('navCrm'), items: [
       { href: portal('zakaznici'), label: pt('navCustomers'), icon: Users, current: o.portalPage === 'customers' },
       { href: portal('kontakty'), label: pt('navContacts'), icon: Contact, current: o.portalPage === 'contacts' },
+      { href: portal('platby'), label: pt('navBilling'), icon: ReceiptText, current: o.portalPage === 'billing' },
     ] })
     // prevádzka (oznámenia, údržba, operátori a ich skupiny) – tiež len superadmin, v aquariu
     out.push({ title: pt('navOps'), items: [

@@ -13,6 +13,7 @@ describe('spoločné menu', () => {
     expect(titles(s)).toEqual(['', 'CRM', 'Prevádzka', 'Administrácia'])
     expect(s[0].items[0]).toMatchObject({ href: '#/', current: false })
     expect(s[1].items[1]).toMatchObject({ href: '#/kontakty', current: true })
+    expect(s[1].items[2]).toMatchObject({ href: '#/platby', label: 'Faktúry a platby', current: false })
     expect(s[2].items[0]).toMatchObject({ href: '#/oznamenia', current: false })
     expect(s[2].items[1]).toMatchObject({ href: '#/operatori', label: 'Operátori' })
     // produkty v aquariu nie sú (len v menu ich admin aplikácie)
