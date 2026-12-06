@@ -1,6 +1,6 @@
 # pico-ui – pokyny pre Claude
 
-Zdrojový balík `@supiik/pico-ui`: spoločné UI aquaria, admin aplikácií a produktov. Popis exportov v README.md. Komentáre po slovensky.
+Zdrojový balík `@supiik/pico-ui`: spoločné UI aquaria, admin aplikácií a produktov. Popis exportov v README.md. Komentáre v kóde po anglicky (MGT-ADR-15; starší kód so slovenskými komentármi sa prepisuje pri zmene).
 - **Jazyky SK a EN:** žiadny text napevno – všetko cez `pt('kľúč')` z `messages.ts` (oba jazyky, test na rovnaké kľúče). Jazyk
   `locale.ts` (cookie `locale`), téma `colorTheme.ts` (localStorage `theme`, trieda `dark`); medzi aplikáciami sa prenášajú
   v odkazoch (`prefs.ts`, `?lang=&theme=`). Nové farby vždy pre `:root` aj `.dark` v `theme.css` (kontrast WCAG AA).
