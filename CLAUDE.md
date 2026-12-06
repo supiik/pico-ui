@@ -4,7 +4,8 @@ Zdrojový balík `@supiik/pico-ui`: spoločné UI aquaria, admin aplikácií a p
 - **Jazyky SK a EN:** žiadny text napevno – všetko cez `pt('kľúč')` z `messages.ts` (oba jazyky, test na rovnaké kľúče). Jazyk
   `locale.ts` (cookie `locale`), téma `colorTheme.ts` (localStorage `theme`, trieda `dark`); medzi aplikáciami sa prenášajú
   v odkazoch (`prefs.ts`, `?lang=&theme=`). Nové farby vždy pre `:root` aj `.dark` v `theme.css` (kontrast WCAG AA).
-Bezpečnosť (prihlásenie, oprávnenia, kontrakt) je v samostatnom balíku `@supiik/pico-security` – sem nepatrí.
+Bezpečnosť (logika prihlásenia, tokeny, oprávnenia, kontrakt) je v samostatnom balíku `@supiik/pico-security` – sem nepatrí.
+Sem patrí len **vzhľad** prihlásenia (`LoginShell.vue`, `login.ts`: kroky, chyby na zobrazenie, kontrola loga), ktorý riadi pico-security.
 
 - **Git commity po anglicky** (conventional commits). **Kľúče a heslá nikdy do gitu.**
 - **UI:** komponenty shadcn-vue (register new-york-v4, Reka UI) v `src/ui/` s relatívnymi importmi; vlastné úpravy označ komentárom

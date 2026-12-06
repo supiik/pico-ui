@@ -29,15 +29,35 @@ export function loginErrorKey(error: unknown): `loginError_${LoginError}` {
   return `loginError_${e}`
 }
 
+/** errors that make sense on each step; any other error is not shown there (it belongs to a previous step) */
+const STEP_ERRORS: Record<LoginStep, readonly LoginError[]> = {
+  credentials: ['invalidCredentials', 'tooManyAttempts', 'network', 'unknown'],
+  totp: ['invalidCode', 'tooManyAttempts', 'network', 'unknown'],
+  reset: ['tooManyAttempts', 'network', 'unknown'],
+  resetSent: [],
+}
+
+/** the error to show on a step, or null when it belongs to another step */
+export function errorForStep(step: LoginStep, error: LoginError | null | undefined): LoginError | null {
+  if (!error) return null
+  const known = LOGIN_ERRORS.includes(error) ? error : 'unknown'
+  return STEP_ERRORS[step].includes(known) ? known : null
+}
+
 /**
- * A logo URL that is safe to put into <img src>: a path on the same site or https. Everything else (javascript:,
- * data:, http:, protocol-relative //host) is refused and the logo is not shown. Images loaded through <img> do not
- * run scripts, this check keeps the screen from loading content from unexpected places (and from mixed content).
+ * A logo URL that is safe to put into <img src>:
+ *   - a path on the same site, absolute or relative ("/logo.svg?v=2", "./logo.svg"),
+ *   - an image data URI (Vite inlines small imported assets as data:),
+ *   - https.
+ * Everything else (javascript:, data:text/html, http:, protocol-relative //host, credentials in the URL) is refused
+ * and the logo is not shown. An image loaded through <img> never runs scripts, SVG included; the value is bound as
+ * an attribute by Vue, never put into HTML.
  */
 export function safeLogoUrl(url: string | undefined): string | undefined {
   if (!url) return undefined
   const u = url.trim()
-  if (/^\/(?!\/)[\w\-./%]*$/.test(u)) return u
+  if (/^\.?\/(?!\/)[\w\-./%]*(\?[\w\-.=&%]*)?(#[\w\-]*)?$/.test(u)) return u
+  if (/^data:image\/(png|jpeg|webp|svg\+xml)[;,]/i.test(u)) return u
   try {
     const parsed = new URL(u)
     return parsed.protocol === 'https:' && !parsed.username && !parsed.password ? parsed.href : undefined
