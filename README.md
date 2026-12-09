@@ -18,6 +18,7 @@ Balík je zdrojový (TypeScript a Vue SFC bez buildu) – skompiluje ho Vite apl
 | `@supiik/pico-ui/prefs` | `carryPrefs(url)` – odkaz do inej aplikácie nesie `?lang=&theme=`; cieľ ich prevezme pri načítaní |
 | `@supiik/pico-ui/PrefsSwitch.vue` | prepínač jazyka a témy (v AppShell je v pätičke menu) |
 | `@supiik/pico-ui/notices`, `NoticeBar.vue`, `NoticeBell.vue`, `MaintenanceScreen.vue` | oznámenia z aquaria (statický JSON `<VITE_NOTICES_URL>/operators.json` alebo `customers-<produkt>.json`): `useNotices({ url, file, product })`, pruh nad obsahom (slot `#notices` v AppShell), zvonček v hornej lište (`#header`), stránka údržby pre zákazníkov |
+| `@supiik/pico-ui/LoginShell.vue`, `login` | spoločná prihlasovacia obrazovka: e-mail a heslo, druhý faktor (TOTP), zabudnuté heslo; branding len konfiguráciou (`brand`: názov a logo produktu, voliteľne organizácia; logo len z tej istej stránky alebo https, `safeLogoUrl`); stav riadi `@supiik/pico-security` (`step`, `busy`, `error`), chyby zámerne neprezradia, či účet existuje |
 | `@supiik/pico-ui/utils` | `cn()` |
 | `@supiik/pico-ui/theme.css` | téma Tailwind 4 (farby, zaoblenie, písmo) |
 | `@supiik/pico-ui/MockBar.vue` | **len lokálny vývoj** (`npm run dev:mock`): plávajúci prepínač ukážkového účtu (`roles`, `current`, `@select`); načítať len pri `VITE_MOCK` cez `defineAsyncComponent` |

@@ -1,6 +1,6 @@
 {
   "name": "@supiik/pico-ui",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Spoločné UI aquaria a admin aplikácií: komponenty shadcn-vue, DataTable, FormDialog, confirm, AppShell s ľavým menu, ikony aplikácií, spinner a téma.",
   "license": "UNLICENSED",
   "private": true,
@@ -38,6 +38,8 @@
     "./NoticeBar.vue": "./src/components/NoticeBar.vue",
     "./NoticeBell.vue": "./src/components/NoticeBell.vue",
     "./MaintenanceScreen.vue": "./src/components/MaintenanceScreen.vue",
+    "./LoginShell.vue": "./src/components/LoginShell.vue",
+    "./login": "./src/login.ts",
     "./MockBar.vue": "./src/components/MockBar.vue"
   },
   "scripts": {
