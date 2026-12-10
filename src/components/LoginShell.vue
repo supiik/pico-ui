@@ -2,11 +2,13 @@
 // Shared sign-in screen of all applications: e-mail and password, second factor (TOTP), forgotten password.
 // Only the look: @supiik/pico-security does the sign-in and sets `step`, `busy` and `error`. Branding comes from
 // configuration (`brand`), never from HTML. Errors are coarse on purpose (no hint whether an account exists).
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { Eye, EyeOff } from '@lucide/vue'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { Alert, AlertDescription } from '../ui/alert'
+import { cn } from '../utils.ts'
 import { pt } from '../messages.ts'
 import { errorForStep, loginErrorKey, normalizeTotp, safeLogoUrl } from '../login.ts'
 import type { LoginBrand, LoginError, LoginStep } from '../login.ts'
@@ -35,6 +37,55 @@ const email = ref('')
 const code = ref('')
 const codeInvalid = ref(false)
 const missing = ref(false)
+const showPassword = ref(false)
+
+// The password field is a native <input> without v-model on purpose: the shared Input component keeps its own copy of
+// the value, and re-rendering it (type switch, disabled) would overwrite autofilled text or restore a cleared password.
+// Same look as ui/input; Edge's own reveal icon is hidden because it would leave the password visible after release.
+const passwordClass = cn(
+  'border-input h-9 w-full min-w-0 rounded-md border bg-card px-3 py-1 pr-10 text-base shadow-xs transition-[color,box-shadow] outline-none',
+  'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30',
+  'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+  'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3',
+  '[&::-ms-reveal]:hidden',
+)
+let assistivePinned = false
+const hidePassword = () => {
+  assistivePinned = false
+  showPassword.value = false
+}
+const holdPassword = () => {
+  assistivePinned = false
+  showPassword.value = true
+}
+const onButtonBlur = () => {
+  if (!assistivePinned) hidePassword()
+}
+/** only the primary mouse button / a touch / a pen reveals the password; a context menu must not leave it visible */
+function revealPassword(e: PointerEvent) {
+  if (e.button !== 0) return
+  holdPassword()
+}
+/** screen readers in browse mode often dispatch only a synthetic click (detail === 0) without pointer/key events */
+function togglePasswordFromAssistive(e: MouseEvent) {
+  if (e.detail !== 0) return
+  if (showPassword.value) hidePassword()
+  else {
+    assistivePinned = true
+    showPassword.value = true
+  }
+}
+// the password is hidden again when the window loses focus or the tab is hidden (the button's own blur is not
+// reliable everywhere, e.g. Safari does not focus buttons on click)
+const hideOnHidden = () => { if (document.hidden) hidePassword() }
+onMounted(() => {
+  window.addEventListener('blur', hidePassword)
+  document.addEventListener('visibilitychange', hideOnHidden)
+})
+onUnmounted(() => {
+  window.removeEventListener('blur', hidePassword)
+  document.removeEventListener('visibilitychange', hideOnHidden)
+})
 
 const productLogo = computed(() => safeLogoUrl(props.brand.productLogo))
 const orgLogo = computed(() => safeLogoUrl(props.brand.orgLogo))
@@ -55,11 +106,13 @@ watch(() => props.step, (step) => {
   code.value = ''
   codeInvalid.value = false
   missing.value = false
+  hidePassword()
   focus(stepFocus(step))
 })
 
 // fields are disabled while busy, so focus falls to <body>; when the request ends on the same step, put it back
 watch(() => props.busy, (busy, wasBusy) => {
+  if (busy) hidePassword()
   if (busy || !wasBusy) return
   if (props.step === 'totp' && shownError.value) {
     code.value = '' // a rejected code is useless, a new one is needed
@@ -77,6 +130,7 @@ watch(code, () => { codeInvalid.value = false })
 // until the user interacts with the page, so the buttons are never disabled just because a field looks empty.
 function submitCredentials(e: Event) {
   if (props.busy) return
+  hidePassword()
   const form = new FormData(e.target as HTMLFormElement)
   const mail = String(form.get('username') ?? '').trim()
   const password = String(form.get('password') ?? '')
@@ -129,7 +183,38 @@ function submitReset(e: Event) {
         </div>
         <div class="space-y-2">
           <Label for="login-password">{{ pt('loginPassword') }}</Label>
-          <Input id="login-password" type="password" name="password" autocomplete="current-password" required :disabled="busy" />
+          <div class="relative">
+            <input
+              id="login-password"
+              :type="showPassword ? 'text' : 'password'"
+              name="password"
+              autocomplete="current-password"
+              :class="passwordClass"
+              required
+              :disabled="busy"
+            >
+            <button
+              type="button"
+              class="absolute inset-y-0 right-0 flex touch-none select-none items-center rounded-r-md px-3 text-muted-foreground [-webkit-touch-callout:none] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+              :aria-label="pt(showPassword ? 'loginHidePassword' : 'loginShowPassword')"
+              :disabled="busy"
+              @mousedown.prevent
+              @contextmenu.prevent
+              @click="togglePasswordFromAssistive"
+              @pointerdown="revealPassword"
+              @pointerup="hidePassword"
+              @pointerleave="hidePassword"
+              @pointercancel="hidePassword"
+              @blur="onButtonBlur"
+              @keydown.space.prevent="holdPassword"
+              @keydown.enter.prevent="holdPassword"
+              @keyup.space="hidePassword"
+              @keyup.enter="hidePassword"
+            >
+              <EyeOff v-if="showPassword" class="h-4 w-4" aria-hidden="true" />
+              <Eye v-else class="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
         <p v-if="missing" class="text-sm text-destructive" role="alert">{{ pt('loginMissing') }}</p>
         <Button type="submit" class="w-full" :disabled="busy">{{ pt('loginSubmit') }}</Button>

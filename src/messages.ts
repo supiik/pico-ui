@@ -1,4 +1,4 @@
-// Texty komponentov pico-ui v oboch jazykoch (test kontroluje rovnaké kľúče).
+// Texts of pico-ui components in both languages (a test checks matching keys).
 import { createT } from './locale.ts'
 
 const sk = {
@@ -61,6 +61,8 @@ const sk = {
   loginTitle: 'Prihlásenie',
   loginEmail: 'E-mail',
   loginPassword: 'Heslo',
+  loginShowPassword: 'Podržaním zobraziť heslo',
+  loginHidePassword: 'Skryť heslo',
   loginSubmit: 'Prihlásiť sa',
   loginForgot: 'Zabudnuté heslo',
   loginTotpTitle: 'Overenie v dvoch krokoch',
@@ -144,6 +146,8 @@ const en: Record<keyof typeof sk, string> = {
   loginTitle: 'Sign in',
   loginEmail: 'E-mail',
   loginPassword: 'Password',
+  loginShowPassword: 'Hold to show password',
+  loginHidePassword: 'Hide password',
   loginSubmit: 'Sign in',
   loginForgot: 'Forgot password',
   loginTotpTitle: 'Two-step verification',
