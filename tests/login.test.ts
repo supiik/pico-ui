@@ -27,6 +27,8 @@ describe('sign-in screen', () => {
       expect(PICO_MESSAGES.sk[`loginError_${e}`]).toBeTruthy()
       expect(PICO_MESSAGES.en[`loginError_${e}`]).toBeTruthy()
     }
+    expect(PICO_MESSAGES.sk.loginShowPassword).toBeTruthy()
+    expect(PICO_MESSAGES.en.loginShowPassword).toBeTruthy()
   })
 
   it('an error is shown only on the step it belongs to', () => {

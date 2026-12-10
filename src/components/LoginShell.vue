@@ -3,6 +3,7 @@
 // Only the look: @supiik/pico-security does the sign-in and sets `step`, `busy` and `error`. Branding comes from
 // configuration (`brand`), never from HTML. Errors are coarse on purpose (no hint whether an account exists).
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { Eye, EyeOff } from '@lucide/vue'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
@@ -35,6 +36,7 @@ const email = ref('')
 const code = ref('')
 const codeInvalid = ref(false)
 const missing = ref(false)
+const showPassword = ref(false)
 
 const productLogo = computed(() => safeLogoUrl(props.brand.productLogo))
 const orgLogo = computed(() => safeLogoUrl(props.brand.orgLogo))
@@ -55,11 +57,13 @@ watch(() => props.step, (step) => {
   code.value = ''
   codeInvalid.value = false
   missing.value = false
+  showPassword.value = false
   focus(stepFocus(step))
 })
 
 // fields are disabled while busy, so focus falls to <body>; when the request ends on the same step, put it back
 watch(() => props.busy, (busy, wasBusy) => {
+  if (busy) showPassword.value = false
   if (busy || !wasBusy) return
   if (props.step === 'totp' && shownError.value) {
     code.value = '' // a rejected code is useless, a new one is needed
@@ -77,6 +81,7 @@ watch(code, () => { codeInvalid.value = false })
 // until the user interacts with the page, so the buttons are never disabled just because a field looks empty.
 function submitCredentials(e: Event) {
   if (props.busy) return
+  showPassword.value = false
   const form = new FormData(e.target as HTMLFormElement)
   const mail = String(form.get('username') ?? '').trim()
   const password = String(form.get('password') ?? '')
@@ -129,7 +134,36 @@ function submitReset(e: Event) {
         </div>
         <div class="space-y-2">
           <Label for="login-password">{{ pt('loginPassword') }}</Label>
-          <Input id="login-password" type="password" name="password" autocomplete="current-password" required :disabled="busy" />
+          <div class="relative">
+            <Input
+              id="login-password"
+              :type="showPassword ? 'text' : 'password'"
+              name="password"
+              autocomplete="current-password"
+              class="pr-10"
+              required
+              :disabled="busy"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-0 flex select-none items-center rounded-r-md px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+              :aria-label="pt('loginShowPassword')"
+              :aria-pressed="showPassword"
+              :disabled="busy"
+              @pointerdown="showPassword = true"
+              @pointerup="showPassword = false"
+              @pointerleave="showPassword = false"
+              @pointercancel="showPassword = false"
+              @blur="showPassword = false"
+              @keydown.space.prevent="showPassword = true"
+              @keydown.enter.prevent="showPassword = true"
+              @keyup.space="showPassword = false"
+              @keyup.enter="showPassword = false"
+            >
+              <EyeOff v-if="showPassword" class="h-4 w-4" aria-hidden="true" />
+              <Eye v-else class="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
         <p v-if="missing" class="text-sm text-destructive" role="alert">{{ pt('loginMissing') }}</p>
         <Button type="submit" class="w-full" :disabled="busy">{{ pt('loginSubmit') }}</Button>
