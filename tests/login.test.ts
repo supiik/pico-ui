@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LOGIN_ERRORS, errorForStep, loginErrorKey, normalizeTotp, safeLogoUrl } from '../src/login.ts'
+import { LOGIN_ERRORS, errorForStep, loginErrorKey, normalizeTotp, safeLogoUrl, safeQrDataUrl } from '../src/login.ts'
 import { PICO_MESSAGES } from '../src/messages.ts'
 
 describe('sign-in screen', () => {
@@ -31,7 +31,7 @@ describe('sign-in screen', () => {
     expect(PICO_MESSAGES.en.loginShowPassword).toBeTruthy()
     expect(PICO_MESSAGES.sk.loginHidePassword).toBeTruthy()
     expect(PICO_MESSAGES.en.loginHidePassword).toBeTruthy()
-    for (const k of ['loginTotpEnrollTitle', 'loginTotpEnrollHelp', 'loginTotpEnrollSecret', 'loginTotpEnrollSubmit'] as const) {
+    for (const k of ['loginTotpEnrollTitle', 'loginTotpEnrollHelp', 'loginTotpEnrollSecret', 'loginTotpEnrollQrAlt', 'loginTotpEnrollSubmit'] as const) {
       expect(PICO_MESSAGES.sk[k]).toBeTruthy()
       expect(PICO_MESSAGES.en[k]).toBeTruthy()
     }
@@ -42,6 +42,11 @@ describe('sign-in screen', () => {
     expect(errorForStep('reset', 'invalidCredentials')).toBeNull()
     expect(errorForStep('totp', 'invalidCredentials')).toBeNull()
     expect(errorForStep('totp', 'invalidCode')).toBe('invalidCode')
+    expect(errorForStep('totpEnroll', 'invalidCode')).toBe('invalidCode')
+    expect(errorForStep('totpEnroll', 'invalidCredentials')).toBeNull()
+    expect(safeQrDataUrl('data:image/png;base64,iVBORw0KGgo=')).toBe('data:image/png;base64,iVBORw0KGgo=')
+    expect(safeQrDataUrl('https://evil.example.com/qr.png')).toBeUndefined()
+    expect(safeQrDataUrl('/qr.png')).toBeUndefined()
     expect(errorForStep('reset', 'network')).toBe('network')
     expect(errorForStep('resetSent', 'network')).toBeNull()
     expect(errorForStep('credentials', null)).toBeNull()

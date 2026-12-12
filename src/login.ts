@@ -67,6 +67,13 @@ export function safeLogoUrl(url: string | undefined): string | undefined {
   }
 }
 
+/** a QR code data URL only (never an external https URL, so otpauth secrets cannot leak to third-party services) */
+export function safeQrDataUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined
+  const u = url.trim()
+  return /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/i.test(u) ? u : undefined
+}
+
 /** a TOTP code is exactly 6 digits; spaces from copying are removed */
 export function normalizeTotp(code: string): string | null {
   const c = code.replace(/\s+/g, '')

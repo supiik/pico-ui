@@ -10,7 +10,7 @@ import { Label } from '../ui/label'
 import { Alert, AlertDescription } from '../ui/alert'
 import { cn } from '../utils.ts'
 import { pt } from '../messages.ts'
-import { errorForStep, loginErrorKey, normalizeTotp, safeLogoUrl } from '../login.ts'
+import { errorForStep, loginErrorKey, normalizeTotp, safeLogoUrl, safeQrDataUrl } from '../login.ts'
 import type { LoginBrand, LoginError, LoginStep } from '../login.ts'
 import PrefsSwitch from './PrefsSwitch.vue'
 import Spinner from './Spinner.vue'
@@ -95,7 +95,7 @@ const productLogo = computed(() => safeLogoUrl(props.brand.productLogo))
 const orgLogo = computed(() => safeLogoUrl(props.brand.orgLogo))
 const shownError = computed(() => errorForStep(props.step, props.error))
 const errorText = computed(() => (shownError.value ? pt(loginErrorKey(shownError.value)) : ''))
-const totpQrSrc = computed(() => safeLogoUrl(props.totpQr))
+const totpQrSrc = computed(() => safeQrDataUrl(props.totpQr))
 const title = computed(() => pt(
   props.step === 'totp'
     ? 'loginTotpTitle'
@@ -251,11 +251,11 @@ function submitReset(e: Event) {
       <form v-else-if="step === 'totpEnroll'" class="space-y-4" novalidate :aria-busy="busy" @submit.prevent="submitTotp">
         <p id="login-code-help" class="text-sm text-muted-foreground">{{ pt('loginTotpEnrollHelp') }}</p>
         <div v-if="totpQrSrc" class="flex justify-center rounded-md bg-white p-3">
-          <img :src="totpQrSrc" alt="QR" class="h-44 w-44" referrerpolicy="no-referrer">
+          <img :src="totpQrSrc" :alt="pt('loginTotpEnrollQrAlt')" class="h-44 w-44" referrerpolicy="no-referrer">
         </div>
         <div v-if="totpSecret" class="space-y-1 text-center">
-          <p class="text-xs text-muted-foreground">{{ pt('loginTotpEnrollSecret') }}</p>
-          <code class="block select-all break-all rounded bg-muted px-2 py-1 text-xs">{{ totpSecret }}</code>
+          <p id="login-totp-secret-label" class="text-xs text-muted-foreground">{{ pt('loginTotpEnrollSecret') }}</p>
+          <code aria-labelledby="login-totp-secret-label" class="block select-all break-all rounded bg-muted px-2 py-1 text-xs">{{ totpSecret }}</code>
         </div>
         <div class="space-y-2">
           <Label for="login-code">{{ pt('loginTotpCode') }}</Label>
