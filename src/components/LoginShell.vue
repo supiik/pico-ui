@@ -21,6 +21,10 @@ const props = defineProps<{
   /** a request is running: the form is locked and a spinner is shown */
   busy?: boolean
   error?: LoginError | null
+  /** QR code image data URL shown during first-time TOTP enrollment */
+  totpQr?: string
+  /** manual setup key shown during first-time TOTP enrollment */
+  totpSecret?: string
 }>()
 
 const emit = defineEmits<{
@@ -91,14 +95,23 @@ const productLogo = computed(() => safeLogoUrl(props.brand.productLogo))
 const orgLogo = computed(() => safeLogoUrl(props.brand.orgLogo))
 const shownError = computed(() => errorForStep(props.step, props.error))
 const errorText = computed(() => (shownError.value ? pt(loginErrorKey(shownError.value)) : ''))
-const title = computed(() => pt(props.step === 'totp' ? 'loginTotpTitle' : props.step === 'credentials' ? 'loginTitle' : 'loginResetTitle'))
+const totpQrSrc = computed(() => safeLogoUrl(props.totpQr))
+const title = computed(() => pt(
+  props.step === 'totp'
+    ? 'loginTotpTitle'
+    : props.step === 'totpEnroll'
+      ? 'loginTotpEnrollTitle'
+      : props.step === 'credentials'
+        ? 'loginTitle'
+        : 'loginResetTitle',
+))
 const busyLabel = computed(() => pt(props.step === 'reset' ? 'loginSending' : 'loginBusy'))
 
 function focus(id: string) {
   void nextTick(() => document.getElementById(id)?.focus())
 }
 /** where focus goes when a step appears: the first field, or the confirmation text */
-const stepFocus = (step: LoginStep) => (step === 'totp' ? 'login-code' : step === 'resetSent' ? 'login-sent' : 'login-email')
+const stepFocus = (step: LoginStep) => (step === 'totp' || step === 'totpEnroll' ? 'login-code' : step === 'resetSent' ? 'login-sent' : 'login-email')
 
 onMounted(() => focus(stepFocus(props.step)))
 
@@ -114,7 +127,7 @@ watch(() => props.step, (step) => {
 watch(() => props.busy, (busy, wasBusy) => {
   if (busy) hidePassword()
   if (busy || !wasBusy) return
-  if (props.step === 'totp' && shownError.value) {
+  if ((props.step === 'totp' || props.step === 'totpEnroll') && shownError.value) {
     code.value = '' // a rejected code is useless, a new one is needed
     focus('login-code')
   } else if (props.step === 'credentials' && shownError.value) {
@@ -232,6 +245,27 @@ function submitReset(e: Event) {
           <p v-if="codeInvalid" class="text-sm text-destructive" role="alert">{{ pt('loginTotpFormat') }}</p>
         </div>
         <Button type="submit" class="w-full" :disabled="busy">{{ pt('loginVerify') }}</Button>
+        <Button type="button" variant="link" class="w-full" :disabled="busy" @click="emit('back')">{{ pt('loginBack') }}</Button>
+      </form>
+
+      <form v-else-if="step === 'totpEnroll'" class="space-y-4" novalidate :aria-busy="busy" @submit.prevent="submitTotp">
+        <p id="login-code-help" class="text-sm text-muted-foreground">{{ pt('loginTotpEnrollHelp') }}</p>
+        <div v-if="totpQrSrc" class="flex justify-center rounded-md bg-white p-3">
+          <img :src="totpQrSrc" alt="QR" class="h-44 w-44" referrerpolicy="no-referrer">
+        </div>
+        <div v-if="totpSecret" class="space-y-1 text-center">
+          <p class="text-xs text-muted-foreground">{{ pt('loginTotpEnrollSecret') }}</p>
+          <code class="block select-all break-all rounded bg-muted px-2 py-1 text-xs">{{ totpSecret }}</code>
+        </div>
+        <div class="space-y-2">
+          <Label for="login-code">{{ pt('loginTotpCode') }}</Label>
+          <Input
+            id="login-code" v-model="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+            aria-describedby="login-code-help" :aria-invalid="codeInvalid || shownError === 'invalidCode'" required :disabled="busy"
+          />
+          <p v-if="codeInvalid" class="text-sm text-destructive" role="alert">{{ pt('loginTotpFormat') }}</p>
+        </div>
+        <Button type="submit" class="w-full" :disabled="busy">{{ pt('loginTotpEnrollSubmit') }}</Button>
         <Button type="button" variant="link" class="w-full" :disabled="busy" @click="emit('back')">{{ pt('loginBack') }}</Button>
       </form>
 

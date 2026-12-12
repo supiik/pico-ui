@@ -12,8 +12,8 @@ export interface LoginBrand {
   orgLogo?: string
 }
 
-/** credentials → second factor (TOTP) → signed in; reset = forgotten password */
-export type LoginStep = 'credentials' | 'totp' | 'reset' | 'resetSent'
+/** credentials → second factor (TOTP or first-time enrollment) → signed in; reset = forgotten password */
+export type LoginStep = 'credentials' | 'totp' | 'totpEnroll' | 'reset' | 'resetSent'
 
 /**
  * Errors the screen may show. Deliberately coarse: a wrong e-mail and a wrong password are the same error, so the
@@ -33,6 +33,7 @@ export function loginErrorKey(error: unknown): `loginError_${LoginError}` {
 const STEP_ERRORS: Record<LoginStep, readonly LoginError[]> = {
   credentials: ['invalidCredentials', 'tooManyAttempts', 'network', 'unknown'],
   totp: ['invalidCode', 'tooManyAttempts', 'network', 'unknown'],
+  totpEnroll: ['invalidCode', 'tooManyAttempts', 'network', 'unknown'],
   reset: ['tooManyAttempts', 'network', 'unknown'],
   resetSent: [],
 }
