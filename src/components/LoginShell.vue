@@ -25,10 +25,13 @@ const props = defineProps<{
   totpQr?: string
   /** manual setup key shown during first-time TOTP enrollment */
   totpSecret?: string
+  /** show the Google SSO button on the credentials step */
+  google?: boolean
 }>()
 
 const emit = defineEmits<{
   credentials: [value: { email: string; password: string }]
+  google: []
   totp: [code: string]
   reset: [email: string]
   /** back from the second factor or the forgotten password to e-mail and password */
@@ -231,6 +234,14 @@ function submitReset(e: Event) {
         </div>
         <p v-if="missing" class="text-sm text-destructive" role="alert">{{ pt('loginMissing') }}</p>
         <Button type="submit" class="w-full" :disabled="busy">{{ pt('loginSubmit') }}</Button>
+        <template v-if="google">
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-border" />
+            <span class="mx-3 shrink-0 text-xs text-muted-foreground">{{ pt('loginOr') }}</span>
+            <div class="flex-grow border-t border-border" />
+          </div>
+          <Button type="button" variant="outline" class="w-full" :disabled="busy" @click="emit('google')">{{ pt('loginGoogle') }}</Button>
+        </template>
         <Button type="button" variant="link" class="w-full" :disabled="busy" @click="emit('forgot')">{{ pt('loginForgot') }}</Button>
       </form>
 
