@@ -185,8 +185,8 @@ function submitReset(e: Event) {
     <div class="w-full max-w-sm space-y-6 rounded-xl border bg-card p-8 shadow-sm">
       <header class="space-y-3 text-center">
         <div class="flex items-center justify-center gap-3">
-          <img v-if="orgLogo" :src="orgLogo" :alt="brand.orgName ?? ''" class="h-10 max-w-[8rem] object-contain" referrerpolicy="no-referrer">
-          <img v-if="productLogo" :src="productLogo" :alt="brand.productName" class="h-10 max-w-[8rem] object-contain" referrerpolicy="no-referrer">
+          <img v-if="orgLogo" :src="orgLogo" :alt="brand.orgName ?? ''" class="h-16 max-w-[10rem] object-contain" referrerpolicy="no-referrer">
+          <img v-if="productLogo" :src="productLogo" :alt="brand.productName" class="h-24 max-w-[12rem] object-contain" referrerpolicy="no-referrer">
         </div>
         <p class="text-sm font-medium text-muted-foreground">
           <span v-if="brand.orgName">{{ brand.orgName }} · </span>{{ brand.productName }}
