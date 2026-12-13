@@ -48,14 +48,20 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', close))
       <div class="flex h-14 items-center gap-2 border-b px-4 text-sm font-semibold tracking-wide">
         <slot name="logo" />{{ title }}
       </div>
-      <SidebarNav :sections="sections" :user="user" @logout="emit('logout')"><template #footer><slot name="nav-footer" /><PrefsSwitch :languages="languages !== false" /></template></SidebarNav>
+      <SidebarNav :sections="sections" :user="user" @logout="emit('logout')">
+        <template #header><slot name="nav-header" /></template>
+        <template #footer><slot name="nav-footer" /><PrefsSwitch :languages="languages !== false" /></template>
+      </SidebarNav>
     </aside>
 
     <Sheet v-model:open="mobileOpen">
       <SheetContent side="left" class="w-72 gap-0 p-0">
         <SheetTitle class="flex h-14 items-center gap-2 border-b px-4 pr-12 text-sm font-semibold tracking-wide"><slot name="logo" />{{ title }}</SheetTitle>
         <SheetDescription class="sr-only">{{ pt('mainMenu') }}</SheetDescription>
-        <SidebarNav :sections="sections" :user="user" @navigate="mobileOpen = false" @logout="emit('logout')"><template #footer><slot name="nav-footer" /><PrefsSwitch :languages="languages !== false" /></template></SidebarNav>
+        <SidebarNav :sections="sections" :user="user" @navigate="mobileOpen = false" @logout="emit('logout')">
+          <template #header><slot name="nav-header" /></template>
+          <template #footer><slot name="nav-footer" /><PrefsSwitch :languages="languages !== false" /></template>
+        </SidebarNav>
       </SheetContent>
     </Sheet>
 

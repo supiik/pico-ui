@@ -9,12 +9,13 @@ defineProps<{ sections: NavSection[]; user?: string }>()
 const emit = defineEmits<{ navigate: []; logout: [] }>()
 
 const linkClass =
-  'flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-accent-foreground hover:no-underline'
+  'flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-accent-foreground hover:no-underline'
 const activeClass = 'bg-accent font-medium text-accent-foreground'
 </script>
 
 <template>
   <nav :aria-label="pt('mainMenu')" class="flex flex-1 flex-col overflow-y-auto px-2 py-3">
+    <slot name="header" />
     <template v-for="(s, i) in sections" :key="i">
       <div v-if="i > 0" class="my-2 border-t" />
       <p v-if="s.title" class="px-3 pb-1 pt-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{{ s.title }}</p>
