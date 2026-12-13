@@ -158,6 +158,12 @@ function submitCredentials(e: Event) {
   emit('credentials', { email: mail, password })
   ;(e.target as HTMLFormElement).reset() // the password does not stay in the form
 }
+function submitGoogle() {
+  if (props.busy) return
+  missing.value = false
+  hidePassword()
+  emit('google')
+}
 function submitTotp() {
   if (props.busy) return
   const c = normalizeTotp(code.value)
@@ -240,7 +246,7 @@ function submitReset(e: Event) {
             <span class="mx-3 shrink-0 text-xs text-muted-foreground">{{ pt('loginOr') }}</span>
             <div class="flex-grow border-t border-border" />
           </div>
-          <Button type="button" variant="outline" class="w-full" :disabled="busy" @click="emit('google')">{{ pt('loginGoogle') }}</Button>
+          <Button type="button" variant="outline" class="w-full" :disabled="busy" @click="submitGoogle">{{ pt('loginGoogle') }}</Button>
         </template>
         <Button type="button" variant="link" class="w-full" :disabled="busy" @click="emit('forgot')">{{ pt('loginForgot') }}</Button>
       </form>

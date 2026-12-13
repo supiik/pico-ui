@@ -31,7 +31,7 @@ describe('sign-in screen', () => {
     expect(PICO_MESSAGES.en.loginShowPassword).toBeTruthy()
     expect(PICO_MESSAGES.sk.loginHidePassword).toBeTruthy()
     expect(PICO_MESSAGES.en.loginHidePassword).toBeTruthy()
-    for (const k of ['loginTotpEnrollTitle', 'loginTotpEnrollHelp', 'loginTotpEnrollSecret', 'loginTotpEnrollQrAlt', 'loginTotpEnrollSubmit'] as const) {
+    for (const k of ['loginGoogle', 'loginOr', 'loginTotpEnrollTitle', 'loginTotpEnrollHelp', 'loginTotpEnrollSecret', 'loginTotpEnrollQrAlt', 'loginTotpEnrollSubmit'] as const) {
       expect(PICO_MESSAGES.sk[k]).toBeTruthy()
       expect(PICO_MESSAGES.en[k]).toBeTruthy()
     }
