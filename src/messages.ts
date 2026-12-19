@@ -91,6 +91,11 @@ const sk = {
   loginError_tooManyAttempts: 'Príliš veľa pokusov. Skús to o chvíľu znova.',
   loginError_network: 'Spojenie zlyhalo. Skontroluj pripojenie a skús to znova.',
   loginError_unknown: 'Prihlásenie zlyhalo. Skús to znova.',
+  cookieTitle: 'Nastavenia cookies',
+  cookieDescription: 'Používame analytické cookies (Google Analytics) na zlepšovanie aplikácie. Žiadne osobné údaje ani reklamné sledovanie neodosielame.',
+  cookieAccept: 'Prijať analytické',
+  cookieReject: 'Odmietnuť',
+  cookieSettings: 'Nastavenia cookies',
 }
 
 const en: Record<keyof typeof sk, string> = {
@@ -183,6 +188,11 @@ const en: Record<keyof typeof sk, string> = {
   loginError_tooManyAttempts: 'Too many attempts. Try again in a moment.',
   loginError_network: 'Connection failed. Check your connection and try again.',
   loginError_unknown: 'Sign-in failed. Try again.',
+  cookieTitle: 'Cookie settings',
+  cookieDescription: 'We use analytics cookies (Google Analytics) to improve the application. No personal data or ad tracking is sent.',
+  cookieAccept: 'Accept analytics',
+  cookieReject: 'Reject',
+  cookieSettings: 'Cookie settings',
 }
 
 export const PICO_MESSAGES = { sk, en }

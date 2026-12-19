@@ -40,7 +40,9 @@
     "./MaintenanceScreen.vue": "./src/components/MaintenanceScreen.vue",
     "./LoginShell.vue": "./src/components/LoginShell.vue",
     "./login": "./src/login.ts",
-    "./MockBar.vue": "./src/components/MockBar.vue"
+    "./MockBar.vue": "./src/components/MockBar.vue",
+    "./consent": "./src/consent.ts",
+    "./CookieBanner.vue": "./src/components/CookieBanner.vue"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
