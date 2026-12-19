@@ -53,14 +53,14 @@ export function portalSections(o: PortalNavOptions): NavSection[] {
   const out: NavSection[] = [{ items: [{ href: portal(''), label: pt('navHome'), icon: LayoutDashboard, current: o.portalPage === 'home' }] }]
   if (o.crm) {
     out.push({ title: pt('navCrm'), items: [
-      { href: portal('zakaznici'), label: pt('navCustomers'), icon: Users, current: o.portalPage === 'customers' },
-      { href: portal('kontakty'), label: pt('navContacts'), icon: Contact, current: o.portalPage === 'contacts' },
-      { href: portal('platby'), label: pt('navBilling'), icon: ReceiptText, current: o.portalPage === 'billing' },
+      { href: portal('customers'), label: pt('navCustomers'), icon: Users, current: o.portalPage === 'customers' },
+      { href: portal('contacts'), label: pt('navContacts'), icon: Contact, current: o.portalPage === 'contacts' },
+      { href: portal('billing'), label: pt('navBilling'), icon: ReceiptText, current: o.portalPage === 'billing' },
     ] })
     // prevádzka (oznámenia, údržba, operátori a ich skupiny) – tiež len superadmin, v aquariu
     out.push({ title: pt('navOps'), items: [
-      { href: portal('oznamenia'), label: pt('navNotices'), icon: Megaphone, current: o.portalPage === 'notices' },
-      { href: portal('operatori'), label: pt('navOperators'), icon: UserCog, current: o.portalPage === 'operators' },
+      { href: portal('notices'), label: pt('navNotices'), icon: Megaphone, current: o.portalPage === 'notices' },
+      { href: portal('operators'), label: pt('navOperators'), icon: UserCog, current: o.portalPage === 'operators' },
     ] })
   }
   if (o.apps.length) {
