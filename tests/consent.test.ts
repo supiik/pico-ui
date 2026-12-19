@@ -60,4 +60,16 @@ describe('cookie consent', () => {
     expect(listener).toHaveBeenCalledWith(null)
     off()
   })
+
+  it('pushes Arguments objects (not plain Arrays) into window.dataLayer for gtag.js', () => {
+    const win: { dataLayer?: unknown[]; gtag?: unknown } = {}
+    vi.stubGlobal('window', win)
+
+    initGoogleConsentDefault()
+    expect(typeof win.gtag).toBe('function')
+    expect(Array.isArray(win.dataLayer)).toBe(true)
+    expect(win.dataLayer?.length).toBeGreaterThan(0)
+    expect(Array.isArray(win.dataLayer?.[0])).toBe(false)
+    expect(Object.prototype.toString.call(win.dataLayer?.[0])).toBe('[object Arguments]')
+  })
 })

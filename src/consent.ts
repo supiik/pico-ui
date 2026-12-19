@@ -34,8 +34,10 @@ function callGtagConsent(action: 'default' | 'update', analyticsStorage: Consent
   if (!win) return
   win.dataLayer = win.dataLayer ?? []
   if (typeof win.gtag !== 'function') {
-    win.gtag = (...args: unknown[]) => {
-      win.dataLayer?.push(args)
+    win.gtag = function gtag() {
+      // gtag.js ignores plain Array entries in dataLayer; it requires Arguments objects.
+      // eslint-disable-next-line prefer-rest-params
+      win.dataLayer?.push(arguments)
     }
   }
   win.gtag('consent', action, {
