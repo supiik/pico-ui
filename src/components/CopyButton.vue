@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Small icon button that copies `value` to the clipboard (UI standard: left of the value in tables, overview and dialogs).
-// Shows a check mark for ~1.5 s after a successful copy and announces it to screen readers.
+// Shows a check mark for ~1.5 s after a successful copy and announces it via a shared live region.
 import { onBeforeUnmount, ref } from 'vue'
 import { Check, Copy } from '@lucide/vue'
 import { Button } from '../ui/button'
-import { copyText } from '../clipboard.ts'
+import { announceStatus, copyText } from '../clipboard.ts'
 import { pt } from '../messages.ts'
 
 const props = defineProps<{
@@ -17,6 +17,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 async function copy() {
   if (!(await copyText(props.value))) return
   done.value = true
+  announceStatus(pt('copied'))
   clearTimeout(timer)
   timer = setTimeout(() => { done.value = false }, 1500)
 }
@@ -28,6 +29,5 @@ onBeforeUnmount(() => clearTimeout(timer))
     :aria-label="what ? pt('copyOf', { what }) : pt('copy')" @click.stop="copy">
     <Check v-if="done" aria-hidden="true" class="text-success" />
     <Copy v-else aria-hidden="true" />
-    <span v-if="done" class="sr-only" role="status">{{ pt('copied') }}</span>
   </Button>
 </template>
