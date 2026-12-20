@@ -1,12 +1,13 @@
 <script setup lang="ts" generic="T">
-// Tabuľka dát: stĺpce, riadky, načítanie (spinner), prázdny stav, zebra (z ui/table).
-// Vlastné zobrazenie bunky cez slot #cell-<kľúč>="{ row, value }", akcie riadku cez slot #actions="{ row }".
-// S @refresh má tabuľka vpravo hore tlačidlo Obnoviť (pri načítaní sa točí, riadky ostanú); vedľa neho slot #toolbar.
-// Klikateľný riadok (ruka ako v orgasme): `row-href` = odkaz na detail záznamu, alebo @row-click (napr. otvorenie formulára).
-// Klik na tlačidlo či odkaz v riadku sa neprekladá na klik riadku; Ctrl/⌘/stredné tlačidlo otvorí odkaz na novej karte;
-// riadok je dosiahnuteľný klávesnicou (Tab, Enter).
-// Stránkovanie: 10 / 50 / 100 riadkov (paging.ts, voľba sa pamätá); pod tabuľkou len ak je riadkov viac ako najmenšia strana.
-// Vybraný riadok (selected) sa pri zmene dát ukáže na svojej strane. `:paginate="false"` = všetky riadky naraz.
+// Data table: columns, rows, loading spinner, empty state, zebra striping (from ui/table).
+// Custom cell rendering via slot #cell-<key>="{ row, value }", row actions via slot #actions="{ row }".
+// With @refresh the table shows a Refresh button in the top-right (spins while loading, rows remain); #toolbar slot sits next to it.
+// Clickable row: `row-href` = link to record detail, or @row-click (e.g. open form).
+// Clicks on buttons or links inside a row do not trigger row activation; Ctrl/Cmd/middle-click opens link in a new tab;
+// rows are keyboard-accessible (Tab, Enter).
+// Copy (UI standard): left of each cell value is a Copy button (cell value by default; `copy: false` disables, `copy: (row) => text` customizes).
+// Pagination: 10 / 50 / 100 rows (paging.ts, choice persisted); shown below table only when rows exceed smallest page size.
+// Selected row is shown on its page when data changes. `:paginate="false"` shows all rows at once.
 import { computed, ref, watch } from 'vue'
 import type { HTMLAttributes } from 'vue'
 import { cn } from '../utils.ts'
@@ -17,16 +18,20 @@ import { clampPage, PAGE_SIZES, pageCount, pageOf, pageSlice, savedPageSize, sav
 import { Button } from '../ui/button'
 import Spinner from './Spinner.vue'
 import { pt } from '../messages.ts'
+import CopyButton from './CopyButton.vue'
+import { copyableText } from '../clipboard.ts'
 
 export interface Column {
-  /** kľúč v riadku (alebo len názov slotu) */
+  /** row property key (or slot name) */
   key: string
   label: string
   align?: 'left' | 'right'
-  /** triedy bunky aj hlavičky */
+  /** classes applied to both header and cell */
   class?: HTMLAttributes['class']
-  /** prvý stĺpec ako hlavička riadku (pre čítačku obrazovky) */
+  /** first column as row header (for screen readers) */
   rowHeader?: boolean
+  /** copy button left of the value (UI standard): default = cell value if it is text/number; `false` = none; function = custom text */
+  copy?: false | ((row: any) => string | undefined)
 }
 
 const props = withDefaults(defineProps<{
@@ -36,18 +41,18 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   loadingLabel?: string
   empty?: string
-  /** popis tabuľky pre čítačku obrazovky (vizuálne skrytý) */
+  /** table caption for screen readers (visually hidden) */
   caption?: string
-  /** riadok označený ako vybraný */
+  /** row marked as selected */
   selected?: (row: T) => boolean
   class?: HTMLAttributes['class']
-  /** obnovenie dát – zobrazí tlačidlo Obnoviť (v šablóne ako @refresh) */
+  /** data refresh handler – renders Refresh button (@refresh) */
   onRefresh?: () => unknown
-  /** odkaz na detail záznamu – celý riadok je klikateľný */
+  /** record detail URL – makes the entire row clickable */
   rowHref?: (row: T) => string | undefined
-  /** klik na riadok (v šablóne ako @row-click), ak nie je odkaz */
+  /** row click handler (@row-click), used when rowHref is not set */
   onRowClick?: (row: T) => unknown
-  /** stránkovanie (predvolene zapnuté) */
+  /** pagination (enabled by default) */
   paginate?: boolean
 }>(), { loading: false, paginate: true })
 
@@ -65,7 +70,7 @@ const visible = computed(() => (paged.value ? pageSlice(props.rows, page.value, 
 const showPager = computed(() => paged.value && props.rows.length > PAGE_SIZES[0])
 const from = computed(() => (props.rows.length ? page.value * size.value + 1 : 0))
 const to = computed(() => Math.min(props.rows.length, (page.value + 1) * size.value))
-// nové dáta (obnovenie, filter): ostať na strane, ak existuje; vybraný záznam ukázať na jeho strane
+// new data (refresh, filter): stay on current page if valid; reveal selected row on its page
 watch(() => props.rows, (rows) => {
   const sel = props.selected ? pageOf(rows, size.value, props.selected) : -1
   page.value = sel >= 0 ? sel : clampPage(page.value, rows.length, size.value)
@@ -79,15 +84,16 @@ function setSize(n: number) {
 const go = (p: number) => { page.value = clampPage(p, props.rows.length, size.value) }
 
 const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
+const copyOf = (c: Column, row: T) => (c.copy === false ? undefined : c.copy ? copyableText(c.copy(row)) : copyableText(value(row, c.key)))
 const align = (c: Column) => (c.align === 'right' ? 'text-right' : '')
 
 const clickable = (row: T) => !!(props.rowHref?.(row) || props.onRowClick)
-// prvky, ktoré majú vlastnú akciu – klik na ne neotvára riadok
+// interactive elements with their own action – clicking them does not activate the row
 const INTERACTIVE = 'a, button, input, select, textarea, label, [role="button"], [role="checkbox"], [contenteditable]'
 function activate(row: T, e: MouseEvent | KeyboardEvent) {
   const target = e.target as HTMLElement | null
   if (target?.closest(INTERACTIVE) && target.closest('tr') === e.currentTarget) return
-  if (window.getSelection()?.toString()) return // označovanie textu nie je klik
+  if (window.getSelection()?.toString()) return // text selection is not a row click
   const href = props.rowHref?.(row)
   if (href) {
     const newTab = 'button' in e && (e.button === 1 || e.ctrlKey || e.metaKey)
@@ -129,7 +135,11 @@ function activate(row: T, e: MouseEvent | KeyboardEvent) {
         @keydown.enter.self="clickable(row) && activate(row, $event)">
         <template v-for="c in columns" :key="c.key">
           <component :is="c.rowHeader ? TableHead : TableCell" :scope="c.rowHeader ? 'row' : undefined" :class="cn(align(c), c.rowHeader && 'font-medium text-foreground', c.class)">
-            <slot :name="`cell-${c.key}`" :row="row" :value="value(row, c.key)">{{ value(row, c.key) ?? '—' }}</slot>
+            <span v-if="copyOf(c, row) !== undefined" class="flex items-start gap-1" :class="c.align === 'right' && 'justify-end'">
+              <CopyButton :value="copyOf(c, row)!" :what="c.label" class="-ml-1.5 mt-px" />
+              <span class="min-w-0"><slot :name="`cell-${c.key}`" :row="row" :value="value(row, c.key)">{{ value(row, c.key) ?? '—' }}</slot></span>
+            </span>
+            <slot v-else :name="`cell-${c.key}`" :row="row" :value="value(row, c.key)">{{ value(row, c.key) ?? '—' }}</slot>
           </component>
         </template>
         <TableCell v-if="$slots.actions" class="text-right whitespace-nowrap"><slot name="actions" :row="row" /></TableCell>
