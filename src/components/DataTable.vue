@@ -5,6 +5,7 @@
 // Klikateľný riadok (ruka ako v orgasme): `row-href` = odkaz na detail záznamu, alebo @row-click (napr. otvorenie formulára).
 // Klik na tlačidlo či odkaz v riadku sa neprekladá na klik riadku; Ctrl/⌘/stredné tlačidlo otvorí odkaz na novej karte;
 // riadok je dosiahnuteľný klávesnicou (Tab, Enter).
+// Kopírovanie (UI štandard): vľavo od hodnoty každej bunky je tlačidlo Kopírovať (hodnota bunky; `copy: false` v stĺpci ho vypne, `copy: (row) => text` ho prispôsobí).
 // Stránkovanie: 10 / 50 / 100 riadkov (paging.ts, voľba sa pamätá); pod tabuľkou len ak je riadkov viac ako najmenšia strana.
 // Vybraný riadok (selected) sa pri zmene dát ukáže na svojej strane. `:paginate="false"` = všetky riadky naraz.
 import { computed, ref, watch } from 'vue'
@@ -17,6 +18,8 @@ import { clampPage, PAGE_SIZES, pageCount, pageOf, pageSlice, savedPageSize, sav
 import { Button } from '../ui/button'
 import Spinner from './Spinner.vue'
 import { pt } from '../messages.ts'
+import CopyButton from './CopyButton.vue'
+import { copyableText } from '../clipboard.ts'
 
 export interface Column {
   /** kľúč v riadku (alebo len názov slotu) */
@@ -27,6 +30,8 @@ export interface Column {
   class?: HTMLAttributes['class']
   /** prvý stĺpec ako hlavička riadku (pre čítačku obrazovky) */
   rowHeader?: boolean
+  /** copy button left of the value (UI standard): default = cell value if it is text/number; `false` = none; function = custom text */
+  copy?: false | ((row: any) => string | undefined)
 }
 
 const props = withDefaults(defineProps<{
@@ -79,6 +84,7 @@ function setSize(n: number) {
 const go = (p: number) => { page.value = clampPage(p, props.rows.length, size.value) }
 
 const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
+const copyOf = (c: Column, row: T) => (c.copy === false ? undefined : c.copy ? copyableText(c.copy(row)) : copyableText(value(row, c.key)))
 const align = (c: Column) => (c.align === 'right' ? 'text-right' : '')
 
 const clickable = (row: T) => !!(props.rowHref?.(row) || props.onRowClick)
@@ -129,7 +135,11 @@ function activate(row: T, e: MouseEvent | KeyboardEvent) {
         @keydown.enter.self="clickable(row) && activate(row, $event)">
         <template v-for="c in columns" :key="c.key">
           <component :is="c.rowHeader ? TableHead : TableCell" :scope="c.rowHeader ? 'row' : undefined" :class="cn(align(c), c.rowHeader && 'font-medium text-foreground', c.class)">
-            <slot :name="`cell-${c.key}`" :row="row" :value="value(row, c.key)">{{ value(row, c.key) ?? '—' }}</slot>
+            <span v-if="copyOf(c, row) !== undefined" class="flex items-start gap-1" :class="c.align === 'right' && 'justify-end'">
+              <CopyButton :value="copyOf(c, row)!" :what="c.label" class="-ml-1.5 mt-px" />
+              <span class="min-w-0"><slot :name="`cell-${c.key}`" :row="row" :value="value(row, c.key)">{{ value(row, c.key) ?? '—' }}</slot></span>
+            </span>
+            <slot v-else :name="`cell-${c.key}`" :row="row" :value="value(row, c.key)">{{ value(row, c.key) ?? '—' }}</slot>
           </component>
         </template>
         <TableCell v-if="$slots.actions" class="text-right whitespace-nowrap"><slot name="actions" :row="row" /></TableCell>
