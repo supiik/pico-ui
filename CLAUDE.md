@@ -9,8 +9,9 @@ Sem patrí len **vzhľad** prihlásenia (`LoginShell.vue`, `login.ts`: kroky, ch
 
 - **Git commity po anglicky** (conventional commits). **Kľúče a heslá nikdy do gitu.**
 - **UI:** komponenty shadcn-vue (register new-york-v4, Reka UI) v `src/ui/` s relatívnymi importmi; vlastné úpravy označ komentárom
-  („úprava oproti registru“). Vyššie komponenty v `src/components/` (AppShell, SidebarNav, DataTable, FormDialog, ConfirmHost, Spinner, AppIcon).
+  („úprava oproti registru“). Vyššie komponenty v `src/components/` (AppShell, SidebarNav, DataTable, FormDialog, CopyButton, CopyPasteField, ConfirmHost, Spinner, AppIcon).
   Všetky tabuľky majú zebru (`ui/table/Table.vue`), tabuľky s dátami zo servera tlačidlo Obnoviť (`DataTable @refresh`) a riadok so záznamom, ktorý má detail, je klikateľný (`row-href` / `@row-click`); každé čakanie spinner, potvrdenie cez `confirm()` (nie `window.confirm`).
+  **UI štandard kopírovania (`DEV-ADR-INT-007`):** v `DataTable` a prehľadoch je vľavo od hodnoty `CopyButton` (`copy: (row) => text` pri formátovaných/zložených stĺpcoch, `copy: false` pri stavoch); v editačných dialógoch (`FormDialog`) sú textové/číselné polia obalené v `CopyPasteField` (Kopírovať vľavo, Vložiť vpravo).
 - Ikony aplikácií: názov v `iconNames.ts` (bez Vue – používa ho aj syntéza CDK), komponent v `icons.ts`.
 - Prístupnosť: ovládanie klávesnicou, viditeľné zameranie, texty pre čítačku, veľkosti v `rem`.
 - Balík je zdrojový (Vite ho skompiluje), okrem `dist/iconNames.js` pre Node (syntéza CDK nespúšťa TypeScript z `node_modules`);
